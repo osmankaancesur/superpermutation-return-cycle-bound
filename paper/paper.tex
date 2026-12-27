@@ -1,0 +1,232 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Return-cycle discounts in lower bounds for superpermutations on multiples of three},pdfauthor={Osman Kaan Cesur}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\reg}{\mathsf{F}}
+\newcommand{\shortc}{\mathsf{J}}
+\newcommand{\ch}{\mathcal C}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\pagestyle{myheadings}
+\markboth{O. K. Cesur}{\small O. K. Cesur \hfill Return-cycle discounts for superpermutations\qquad}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Return-cycle discounts in lower bounds for\\[3pt]
+superpermutations on multiples of three\par}
+\medskip
+{\large Osman Kaan Cesur}\par
+27 December 2026
+\end{center}
+
+\begin{abstract}
+For every multiple of three starting at 15, we improve the corresponding branch of Bucciotti's lower bound for superpermutation length. A recurring pair of chains acts on a finite set of labels. Its order limits the number of consecutive occurrences, allowing a smaller charge per chain. At fifteen symbols, two more precise collisions give a further 302 letters. Two separate Lean projects prove the word inequalities. We prove the strict comparisons here by elementary estimates.
+\end{abstract}
+
+\section{The two bounds}
+A superpermutation on $n$ symbols is a word containing each permutation as a contiguous factor. Repetitions are allowed. Let $S(n)$ be the minimum possible length. Throughout, take an integer $m\ge4$ and set
+\[
+ n=3m+3,\quad s=n-1,\quad v=2m(m+1),\quad b=v+m,\quad T=b+v-3.
+\]
+Use $F=s!$, $d=s(s-2)-2$ and the chain-to-word formula of \cite{pantone,jung,bucciotti}
+\begin{equation}\label{eq:B}
+ B(n,p,t)=n+(n+1)F-3+\ceil{\frac{t((s-2)F-2(s-1))-2F-4p}{dt-2s}} .
+\end{equation}
+Write the images of $0,\ldots,s$ in order and compose right to left. Put
+\[
+ \begin{aligned}
+ g&=(0,s,s-2,s-1,2,1,3,4,\ldots,s-3), & h&=(0,1,s,2,\ldots,s-1),\\
+ U&=g^{b-1}h g^{v-2}h, & R&=\ord(U).
+ \end{aligned}
+\]
+\begin{theorem}[Uniform bound]\label{th:uniform}
+$S(n)\ge B(n,b+2,T-1/R)$.
+\end{theorem}
+\begin{theorem}[Fifteen symbols]\label{th:fixed}
+$S(15)\ge B(15,46,3151/39)=1{,}401{,}154{,}861{,}315$.
+\end{theorem}
+\noindent
+The uniform bound improves Almanac bound 65 \cite{bucciotti} on this progression. Here are the first three comparisons, all after rounding.
+\begin{center}
+\small
+\begin{tabular}{rr r r r}
+\toprule
+$n$ & $R$ & Bound 65 & Theorem~\ref{th:uniform} & Gain\\
+\midrule
+15 &20 &1,401,154,860,916 &1,401,154,861,013 &97\\
+18 &24 &6,779,149,503,652,748 &6,779,149,503,715,131 &62,383\\
+21 &18 &53,646,169,306,192,127,039 &53,646,169,306,336,625,348 &144,498,309\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $n=15$, Theorem~\ref{th:fixed} gains 399 over bound 65. Neither result determines a shortest word. We make no claim for the other residue classes.
+
+\newpage
+\section{Reduction to chains}
+We use the transfer and geometry from the formal sources of Pantone, Jung and Bucciotti \cite{pantone,jung,bucciotti}. We state the precise interface so that the argument can be checked independently of the implementation of the new bounds.
+
+\paragraph{Actual factors.}
+A path visits distinct permutations. A move costs the minimum number of appended letters needed to end with the next permutation. A block-aligned path has a multiple of $n$ vertices and never takes a move of cost greater than one while the next cyclic rotation is unvisited. Its blocks of $n$ vertices traverse distinct rotation classes. Consecutive blocks connected by weight-two moves form runs, and weight-three boundaries join runs in a light segment. A run of length $\ell$ has deficit $s-\ell$. In the resulting deficit list consider every contiguous factor
+\[
+ 0,\ 2,\ 0^{a_1},\ 2,\ \ldots,\ 0^{a_k},\ 2,\ 0,
+ \qquad a_i\in\{s-3,s-4\}.
+\]
+For $k=0$ this means $(0,2,0)$. Each 2 counts once. A gap $s-3$ stays in the same chain and a gap $s-4$ starts a new chain. Write $L=(x_1,\ldots,x_q)$ for the positive lengths. Thus $\sum L=k+1$ and $q-1$ counts the shorter gaps. Every nonempty contiguous sublist is realized again, since the two bounding zeros are available. We only use factors of actual segments.
+
+\paragraph{Transfer.}
+For $s\ge7$, $0\le p\le t$, $t>0$, $4p+6\le(s-4)t$, it suffices to prove for every such $L$ on every block-aligned light segment that
+\begin{equation}\label{eq:pack}
+ 2\sum L\le 2p+t(q-1).
+\end{equation}
+Indeed, this is exactly the hypothesis \code{ActualPacking} of the module \code{bridge.GenericTransfer}. The inherited proof passes through a hereditary affine estimate, a reduced minimum path and the forest inequality. With $\lambda=(s-2)t-2$ and $I=2(s-1)t+4p$, its ceiling argument is $(\lambda F-I)/(s\lambda-2t)$, as in \eqref{eq:B}. This applies to all covering words by \code{word\_bound\_of\_actualPacking}. The path restrictions enter only inside this reduction.
+
+\paragraph{Local constraints.}
+We use three consequences of the geometry.
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item A lone chain has length at most $b+1$. In a list with $q\ge2$ every length is at most $b$.
+\item In consecutive lengths $x,y$ with $x>v$, we have $y\le v-1$. If also $x\ge v+2$ and $y$ has a successor, then $y\le v-2$. Reflection gives the corresponding reversed restrictions, in particular forbidding $v,x$ with $x>v$.
+\item A triple $x,b,y$ is impossible for $x,y\ge m+2$.
+\end{itemize}
+The first two items use the basic chain caps and the modules \code{GeometryPacking}, \code{pairs.TwoLocal} and \code{ReflectionTraps}. For the third, see Bucciotti's module \code{DirectedFragment} and its theorem \code{actual\_directed\_chain\_triple}. The fixed-size project checks it directly.
+
+\newpage
+\section{A uniform discount for a repeated pair}
+A cell consists of a 2 and the following gap. Denote the ordinary and shortened cells by $\reg$ and $\shortc$. A chain of length $x$ with a successor contributes $\ch(x)=\reg^{x-1}\shortc$. The final chain contributes only $\reg^{x-1}$. Extend $\ch$ by concatenation on lists of completed chains.
+
+In the backward label chart of \code{ReturnMaps}, $\reg$ acts by $g$, and $\shortc$ by $gh$. Hence $\ch(x)$ acts by $g^xh$. For
+\[
+ A=(b-1,v-2)
+\]
+the action of $\ch(A)$ is $U$. In Lean the forward normalization is $U^{-1}$, of the same order. By \code{pairs.PeriodicReturns} and \code{pairs.CompletedFactors}, $R$ consecutive copies of $A$ with a further chain would return to the initial short row's label chart, repeating a rotation class in distinct rows. This is impossible. The following chain ensures that the last shortened cell exists. More explicitly, \code{cellG} and \code{cellRho} are $g^{-1}$ and $h^{-1}$. The two forward factors in time order are $h^{-1}g^{-(b-1)}$ and $h^{-1}g^{-(v-2)}$, giving exactly \code{Ardic.forwardMap} when composed.
+
+\begin{proof}[Proof of Theorem~\ref{th:uniform}]
+Let $\rho=1/R$, $p=b+2$ and $t=T-\rho$. Then $0<\rho\le1$, $t\ge80$ and $t-p=v-5-\rho\ge34$. These inequalities and $s\ge14$ imply all transfer conditions. For one chain use $x_1\le b+1$. Otherwise scan left to right, pairing a length $>v$ with its successor when one exists and taking singletons elsewhere. Reserve the last tile. Each interior pair $(x,y)$ has $y\le v-1$, and $y\le v-2$ if $x\ge v+2$.
+
+Give a tile $C$ charge $G(C)=2\sum C-t|C|$. Call $(b,y)$ exceptional when $y\ge m+2$. For a suffix $X$ of the interior tiles define $P(X)$ to be 4 if it starts with an exceptional pair, and $2\rho j$ otherwise, where $j$ counts leading $A$ tiles. In particular $P(\varnothing)=0$. We have $j\le R-1$, so the ordinary price is at most $2-2\rho$. This is where reserving a tile matters. Even the last interior pair has a later chain.
+
+We claim $G(C)+P(X)\le P(CX)$ for each interior suffix $CX$.
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item If $C$ ends at a length $\le m+1$, then $G(C)\le-4$ by $x\le b$ and $v\ge 2m+8$. Otherwise the triple exclusion prevents $X$ from starting with an exceptional pair.
+\item An exceptional $C$ has sum at most $b+v-2=T+1$, giving $G(C)+P(X)\le2+2\rho+2-2\rho=4$. For $C=A$ the charge $2\rho$ is exactly the increase in the leading-run price.
+\item A singleton $v$ cannot precede $A$ or an exceptional pair by reflection. Its charge is $3-m+\rho\le0$. Smaller singletons have charge at most $1-m+\rho$.
+\item In the remaining pairs $x<b$. If $x=v+1$, the sum is at most $2v\le T-1$. Otherwise $y\le v-2$, so equality at $T$ requires $A$. All remaining charges are at most $-2+2\rho$, enough for the ordinary price.
+\end{itemize}
+Telescoping bounds the interior by 4. A final singleton contributes at most $m+3+\rho$. A final pair sums to at most $b+v-1$, contributing at most $4+2\rho\le m+3+\rho$. Thus $2\sum L-tq\le m+7+\rho=2p-t$. Apply \eqref{eq:pack}.
+\end{proof}
+\newpage
+\section{Strict comparison after rounding}\label{sec:compare}
+Write $f(p,t)$ for the unrounded fraction in \eqref{eq:B}. On $n=3m+3$, the relevant parameters are
+\[
+\begin{array}{lcc}
+\toprule
+\text{Formula} & p & t\\
+\midrule
+\text{Pantone 34 and Jung 55} & b+1 & T+1/2\\
+\text{Bucciotti 65} & b+3/2 & T\\
+\text{Theorem~\ref{th:uniform}} & b+2 & T-1/R\\
+\bottomrule
+\end{array}
+\]
+Indeed, $s=3m+2$ selects the last case of Pantone's formula \cite{pantone}, and Jung's additional branch \cite{jung} concerns $n\equiv1\pmod3$. In \cite{bucciotti}, $h_0=(4m^2+5m-2)/2$ gives $h_0+(m+5)/2=b+3/2$ and $2h_0-1=T$. For comparison with the normalization in \cite{pantone}, direct subtraction gives
+\begin{equation}\label{eq:alt}
+ f(p,t)-(s-1)!=
+ \frac{2(s-1)!-2(s-1)-4p/t}{d-2s/t}.
+\end{equation}
+The right side is positive for the three rows since $p\le t$, $s\ge14$ and $t\ge80$. Thus the natural ceiling in Lean agrees with the usual one, and the integer $(s-1)!$ can be moved outside it.
+
+\begin{lemma}
+Each successive row increases $f$ by more than one for every $m\ge4$.
+\end{lemma}
+\begin{proof}
+For a step $(p,t)\mapsto(p+1/2,t-1/r)$ take $r=2$ or $R$, respectively. Set $Y=dt-2s$ and $M=F-s(s-1)-pd$. Subtracting gives
+\[
+ f(p+1/2,t-1/r)-f(p,t)=
+ \frac{4M/r-2Y}{Y(Y-d/r)}.
+\]
+Both denominator factors are positive. It suffices that $4M>rY(Y+2)$.
+
+Here $p,d<s^2$ and $F>4s^4$ for $s\ge14$ (start at 14 and compare successive ratios), so $M>F/2$. Also $t\le T+1/2<s^2/2$, whence $Y+2<s^4/2$. The permutation $U$ fixes 0. Its order divides the product of the cycle lengths on the remaining $s$ points. Every positive integer $k$ satisfies $k\le(3/2)^k$, by checking 1 and 2 and using $(k+1)/k\le3/2$ thereafter. Thus in either step $r\le(3/2)^s$.
+
+Finally $8s!>(3/2)^s s^8$ for $s\ge14$. At 14, after multiplying by $2^{14}$ the two sides are $11{,}426{,}632{,}984{,}166{,}400$ and $7{,}058{,}653{,}305{,}387{,}264$. The right side grows by a factor at most $(3/2)(15/14)^8<3$, while the left grows by at least 15. Hence $rY(Y+2)<(3/2)^s s^8/4<2F<4M$.
+\end{proof}
+For example, at $n=15$ the nontrivial cycles of $U$, now written in cycle notation, are
+\[
+ (1\ 13\ 11\ 9\ 6\ 3\ 14\ 12\ 8\ 5)\quad\text{and}\quad(2\ 10\ 7\ 4).
+\]
+Thus $R=20$ and $t=81-1/20$, giving the first row of the numerical table.
+
+The ceiling therefore preserves a strict gain at every size in the progression. Equation~\eqref{eq:alt} also shows that the leading correction to $n!+(n-1)!+(n-2)!+n-3$ is still $2(n-4)!$, since $(s-1)!/(n-4)!=(s-1)(s-2)$ and $d-2s/t\sim s^2$. The improvement concerns the lower-order error.
+
+\newpage
+\section{The two extra collisions at fifteen symbols}
+Set $v=40$, $b=44$, $A=(43,38)$ and $K=(43,37)A^4$, where powers of lists mean concatenation. Write $r_{k,i}$ for left rotation of the first $k$ positions by $i$ steps. Use the entry coordinates from \code{ReturnEntries} and the slot method of \cite{jung14,bucciotti}. The short and initial full entries are
+\[
+ Y_c=(3,4,\ldots,14,2,1,0),\qquad U_c=(1,3,\ldots,13,2,14,0).
+\]
+In a regular cell the short row at offset zero has 12 slots. The full rows at offsets $a=1,\ldots,11$ have 14 slots, with slot $i$ given by $E(a,i)=r_{14,i}r_{13,a-1}U_c$. Indices start at zero. A backward map acts on the \emph{values} of a tuple. Equality between slots of different rows would repeat a rotation class. The use of actual rows follows from \code{cellWord\_short\_collision} and \code{SlotDetector.exclusion}.
+
+\paragraph{Short rows.}
+The 425 cells $\reg^{31}\shortc\,\ch(38)\ch(A)^4\reg^{31}$ send $Y_c$ to $r_{14,4}Y_c$. This equates slot 0 in the later short row with slot 4 in the first. Thus $x,38,A^4,y$ is forbidden for $x,y\ge32$. The 31 final regular cells are available even when $y$ is terminal.
+
+\paragraph{Full rows.}
+In $\ch(K)^8$ each copy has 404 cells. The half-open interval $[181,2991)$ acts by
+\[
+ V=(0,1,2,3,4,14,5,7,8,9,10,11,12,13,6),\qquad VE(6,0)=E(4,2).
+\]
+Cells 181 and 2991 are regular. Thus eight consecutive $K$ groups with a following chain are impossible. The fixed project also checks the inherited top-chain exclusion. For $\reg^5\shortc\,\ch(44)\reg^5$ the product up to but excluding the last cell sends $E(1,12)$ to $E(11,0)$. To verify any of these tests, start with the identity on the 15 labels. Reading cells left to right, replace the current map $M$ by $M\circ g$ or $M\circ g\circ h$ for $\reg$ or $\shortc$, respectively. Apply the result to every entry of the later tuple and compare with the earlier one. The offsets used here are valid since each regular cell contains eleven full rows after its short row. In particular, the full-row test needs the cell at the right endpoint even though its map is excluded from $V$.
+
+\begin{proof}[Proof of Theorem~\ref{th:fixed}]
+For $p=46$, $t=3151/39$ the transfer conditions hold, and \eqref{eq:pack} becomes $D(L)=78\sum L-3151|L|\le437$. Split at any $x\le31$ and argue by induction on length. The two pieces inherit realization and the empty piece has charge zero. Their total with $x$ is at most $2\cdot437-733\le437$. For a lone chain use $x\le45$. Hence suppose $q\ge2$ and every length is at least 32.
+
+Tile as before. The last tile costs at most 281 (a pair costs at most 172). Each interior $A$ contributes 16. Its runs have length at most four by the short-row collision, since the reserved tile supplies a successor. After a pair ending in 38 the limit is three. Only the first interior tile can begin with 44. An initial run of $A$'s costs at most 64. If preceded by an initial $(44,y)$, the combined cost is at most $94+3\cdot16=142$ when $y=38$ and at most $16+4\cdot16=80$ otherwise.
+
+\newpage
+Partition the remaining interior into groups $ZA^j$ with $Z\ne A$ and a maximal following run. The table bounds the resulting charges.
+\begin{center}
+\small
+\begin{tabular}{l r r r}
+\toprule
+$Z$ & $D(Z)$ & bound on $j$ & bound on $D(ZA^j)$\\
+\midrule
+Singleton at most 39 & $\le-109$ & 4 & $-45$\\
+Singleton 40 & $-31$ & 0 & $-31$\\
+Pair of sum at most 79 & $\le-140$ & 4 & $-76$\\
+$(41,39)$ & $-62$ & 0 & $-62$\\
+$(42,38)$ & $-62$ & 3 & $-14$\\
+$(43,37)$ & $-62$ & 4 & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The zero limits follow from reflection, excluding $40,43$ and $41,39,43$ respectively. The local pair bounds leave only the three displayed pairs at sum 80, and only $A$ at sum 81. The sole positive group is $K$ with charge 2. Eight consecutive copies are impossible by the full-row collision. Each negative group covers up to seven consecutive copies of $K$ following it, leaving at most 14 for a leading run. The total is at most $142+14+281=437$. Applying \eqref{eq:pack}, the fraction in \eqref{eq:B} is $1644792820025849/260987$ with ceiling $6{,}302{,}202{,}103$, giving the stated bound.
+\end{proof}
+
+\section{Verification and contributions}
+Both projects use Lean 4.35.0 and Mathlib \code{56a005855ea17e0b0958f73ec801ae140b0a1679}. Each has its own \code{AlmanacSolution.lean}. In namespace \code{AlmanacSubmission}, \code{uniform\_return\_lower} and \code{lower\_fifteen} quantify over arbitrary words satisfying the Almanac contiguous-coverage predicate \cite{almanac}. Their only reported axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The uniform wrapper export passed Lean's checker and NanoDa (19,915 declarations). The separate fixed-size proof \cite{fixed} passed the Almanac's kernel checks as L-0053. These checks do not establish public listing or mathematical review. Section~\ref{sec:compare} is a mathematical comparison outside Lean. The accompanying \code{check.py} reproduces the finite calculations.
+
+\paragraph{Research process.}
+Osman Kaan Cesur directed the research. OpenAI's ChatGPT and Codex agents (Ard{\i}\c{c}, Kestrel, Metal and Astra) developed the return and collision arguments, wrote and linked Lean proofs, checked the calculations and sources, and drafted and revised the manuscript. The author is responsible for the work. We credit the inherited geometry, transfer and code to the cited authors and the earlier contributors named in the accompanying notices, including Jakub Halfar, Zach Hunter, Uku Raudvere and Xiaolong Liu.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{almanac} J. Pantone, \href{https://superpermutations.com/}{\emph{The Superpermutation Almanac}}, accessed 27 December 2026. Entries below link to the recorded statements and evidence.
+\bibitem{pantone} J. Pantone, \href{https://superpermutations.com/b/34}{Pantone's lower bound}, Almanac bound 34 (2026).
+\bibitem{jung14} J. Jung, \href{https://superpermutations.com/b/52}{The fourteen-symbol lower bound}, Almanac bound 52 (2026).
+\bibitem{jung} J. Jung, \href{https://superpermutations.com/b/55}{Jung's alternating-chain lower bound}, Almanac bound 55 (2026).
+\bibitem{bucciotti} B. Bucciotti, \href{https://superpermutations.com/b/65}{Bucciotti's three-branch lower bound}, Almanac bound 65 (2026). \href{https://github.com/Whov/Haruhi_problem/tree/d02b43bac4d60f4e546e176a00d728bef137ea7a}{Formal source, commit \code{d02b43bac4d6}}.
+\bibitem{fixed} O. K. Cesur, \href{https://github.com/osmankaancesur/superpermutation-15-lower-bound/tree/568351e6489318906f8e0bb9195133d0568ddd3d}{Lean proof of the fifteen-symbol bound, commit \code{568351e64893}} (2026).
+\end{thebibliography}}
+\end{document}
+
